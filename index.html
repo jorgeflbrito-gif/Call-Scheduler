@@ -1,0 +1,376 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Scheduler</title>
+    <!-- Use Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen p-4;
+        }
+        /* Custom scrollbar for a polished look */
+        select::-webkit-scrollbar {
+            width: 8px;
+        }
+        select::-webkit-scrollbar-thumb {
+            background-color: #4B5563;
+            border-radius: 4px;
+        }
+        select::-webkit-scrollbar-track {
+            background-color: #1F2937;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <div class="container mx-auto p-6 lg:p-12 bg-gray-800 rounded-2xl shadow-2xl space-y-10 border border-gray-700 max-w-4xl">
+        <header class="text-center">
+            <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 tracking-tight">Call Scheduler</h1>
+            <p class="text-gray-400 text-lg">Find the perfect time to connect with your global team and clients.</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Customer/Member Section -->
+            <div class="bg-gray-700 p-6 rounded-2xl border border-gray-600 shadow-lg">
+                <h2 class="text-2xl font-bold mb-4 text-white">Customer / Member</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="customer-country" class="block text-gray-300 font-medium mb-1">Country:</label>
+                        <select id="customer-country" class="w-full p-3 bg-gray-600 rounded-lg text-white border-2 border-transparent focus:border-purple-500 focus:outline-none transition-all">
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="customer-location" class="block text-gray-300 font-medium mb-1">State or Zip Code (optional):</label>
+                        <input type="text" id="customer-location" placeholder="e.g., California or 10001" class="w-full p-3 bg-gray-600 rounded-lg text-white border-2 border-transparent focus:border-purple-500 focus:outline-none transition-all placeholder-gray-400">
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-gray-600 rounded-xl text-center">
+                    <p class="text-gray-300">Current Time:</p>
+                    <p id="customer-time" class="text-3xl font-extrabold text-lime-400 animate-pulse">--:--:--</p>
+                </div>
+            </div>
+
+            <!-- MCR Section -->
+            <div class="bg-gray-700 p-6 rounded-2xl border border-gray-600 shadow-lg">
+                <h2 class="text-2xl font-bold mb-4 text-white">MCR</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="mcr-country" class="block text-gray-300 font-medium mb-1">Country:</label>
+                        <select id="mcr-country" class="w-full p-3 bg-gray-600 rounded-lg text-white border-2 border-transparent focus:border-purple-500 focus:outline-none transition-all">
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mcr-location" class="block text-gray-300 font-medium mb-1">State or Zip Code (optional):</label>
+                        <input type="text" id="mcr-location" placeholder="e.g., California or 10001" class="w-full p-3 bg-gray-600 rounded-lg text-white border-2 border-transparent focus:border-purple-500 focus:outline-none transition-all placeholder-gray-400">
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-gray-600 rounded-xl text-center">
+                    <p class="text-gray-300">Current Time:</p>
+                    <p id="mcr-time" class="text-3xl font-extrabold text-lime-400 animate-pulse">--:--:--</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            <p>Powered by the browser's built-in time zone API for reliable daylight saving data.</p>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // A comprehensive mapping of countries and some specific locations to time zones.
+            const timeZoneMap = {
+                'Afghanistan': 'Asia/Kabul',
+                'Albania': 'Europe/Tirane',
+                'Algeria': 'Africa/Algiers',
+                'Andorra': 'Europe/Andorra',
+                'Argentina': 'America/Argentina/Buenos_Aires',
+                'Australia': 'Australia/Sydney',
+                'Austria': 'Europe/Vienna',
+                'Bahrain': 'Asia/Bahrain',
+                'Bangladesh': 'Asia/Dhaka',
+                'Belarus': 'Europe/Minsk',
+                'Belgium': 'Europe/Brussels',
+                'Bolivia': 'America/La_Paz',
+                'Brazil': 'America/Sao_Paulo',
+                'Bulgaria': 'Europe/Sofia',
+                'Canada': 'America/Toronto',
+                'Chile': 'America/Santiago',
+                'China': 'Asia/Shanghai',
+                'Colombia': 'America/Bogota',
+                'Croatia': 'Europe/Zagreb',
+                'Cuba': 'America/Havana',
+                'Cyprus': 'Asia/Nicosia',
+                'Denmark': 'Europe/Copenhagen',
+                'Egypt': 'Africa/Cairo',
+                'Estonia': 'Europe/Tallinn',
+                'Finland': 'Europe/Helsinki',
+                'France': 'Europe/Paris',
+                'Germany': 'Europe/Berlin',
+                'Greece': 'Europe/Athens',
+                'Hungary': 'Europe/Budapest',
+                'Iceland': 'Atlantic/Reykjavik',
+                'India': 'Asia/Kolkata',
+                'Indonesia': 'Asia/Jakarta',
+                'Iran': 'Asia/Tehran',
+                'Iraq': 'Asia/Baghdad',
+                'Ireland': 'Europe/Dublin',
+                'Israel': 'Asia/Jerusalem',
+                'Italy': 'Europe/Rome',
+                'Japan': 'Asia/Tokyo',
+                'Jordan': 'Asia/Amman',
+                'Kazakhstan': 'Asia/Almaty',
+                'Kenya': 'Africa/Nairobi',
+                'Kuwait': 'Asia/Kuwait',
+                'Lebanon': 'Asia/Beirut',
+                'Libya': 'Africa/Tripoli',
+                'Lithuania': 'Europe/Vilnius',
+                'Malaysia': 'Asia/Kuala_Lumpur',
+                'Mexico': 'America/Mexico_City',
+                'Morocco': 'Africa/Casablanca',
+                'Netherlands': 'Europe/Amsterdam',
+                'New Zealand': 'Pacific/Auckland',
+                'Norway': 'Europe/Oslo',
+                'Oman': 'Asia/Muscat',
+                'Pakistan': 'Asia/Karachi',
+                'Peru': 'America/Lima',
+                'Philippines': 'Asia/Manila',
+                'Poland': 'Europe/Warsaw',
+                'Portugal': 'Europe/Lisbon',
+                'Qatar': 'Asia/Qatar',
+                'Romania': 'Europe/Bucharest',
+                'Russia': 'Europe/Moscow',
+                'Saudi Arabia': 'Asia/Riyadh',
+                'Serbia': 'Europe/Belgrade',
+                'Singapore': 'Asia/Singapore',
+                'Slovakia': 'Europe/Bratislava',
+                'South Africa': 'Africa/Johannesburg',
+                'South Korea': 'Asia/Seoul',
+                'Spain': 'Europe/Madrid',
+                'Sweden': 'Europe/Stockholm',
+                'Switzerland': 'Europe/Zurich',
+                'Syria': 'Asia/Damascus',
+                'Taiwan': 'Asia/Taipei',
+                'Thailand': 'Asia/Bangkok',
+                'Tunisia': 'Africa/Tunis',
+                'Turkey': 'Europe/Istanbul',
+                'Ukraine': 'Europe/Kyiv',
+                'United Arab Emirates': 'Asia/Dubai',
+                'United Kingdom': 'Europe/London',
+                'Uruguay': 'America/Montevideo',
+                'US': 'America/New_York',
+                'Venezuela': 'America/Caracas',
+                'Vietnam': 'Asia/Ho_Chi_Minh',
+                'Yemen': 'Asia/Aden',
+                'Zimbabwe': 'Africa/Harare'
+            };
+
+            const usTimeZoneMap = {
+                // States
+                'alaska': 'America/Anchorage',
+                'arizona': 'America/Phoenix', // No DST
+                'arkansas': 'America/Chicago',
+                'california': 'America/Los_Angeles',
+                'colorado': 'America/Denver',
+                'connecticut': 'America/New_York',
+                'delaware': 'America/New_York',
+                'florida': 'America/New_York',
+                'georgia': 'America/New_York',
+                'hawaii': 'Pacific/Honolulu', // No DST
+                'illinois': 'America/Chicago',
+                'indiana': 'America/Indiana/Indianapolis',
+                'kansas': 'America/Chicago',
+                'kentucky': 'America/New_York',
+                'louisiana': 'America/Chicago',
+                'maine': 'America/New_York',
+                'maryland': 'America/New_York',
+                'massachusetts': 'America/New_York',
+                'michigan': 'America/Detroit',
+                'minnesota': 'America/Chicago',
+                'mississippi': 'America/Chicago',
+                'missouri': 'America/Chicago',
+                'montana': 'America/Denver',
+                'nebraska': 'America/Chicago',
+                'nevada': 'America/Los_Angeles',
+                'new hampshire': 'America/New_York',
+                'new jersey': 'America/New_York',
+                'new mexico': 'America/Denver',
+                'new york': 'America/New_York',
+                'north carolina': 'America/New_York',
+                'north dakota': 'America/Chicago',
+                'ohio': 'America/New_York',
+                'oklahoma': 'America/Chicago',
+                'oregon': 'America/Los_Angeles',
+                'pennsylvania': 'America/New_York',
+                'rhode island': 'America/New_York',
+                'south carolina': 'America/New_York',
+                'south dakota': 'America/Chicago',
+                'tennessee': 'America/Chicago',
+                'texas': 'America/Chicago',
+                'utah': 'America/Denver',
+                'vermont': 'America/New_York',
+                'virginia': 'America/New_York',
+                'washington': 'America/Los_Angeles',
+                'west virginia': 'America/New_York',
+                'wisconsin': 'America/Chicago',
+                'wyoming': 'America/Denver',
+                // Zip codes (examples only)
+                '10001': 'America/New_York', // New York, NY
+                '90210': 'America/Los_Angeles', // Beverly Hills, CA
+                '60601': 'America/Chicago', // Chicago, IL
+                '80202': 'America/Denver', // Denver, CO
+                '85001': 'America/Phoenix' // Phoenix, AZ
+            };
+
+            const canadaTimeZoneMap = {
+                'toronto': 'America/Toronto',
+                'vancouver': 'America/Vancouver',
+                'calgary': 'America/Edmonton',
+                'winnipeg': 'America/Winnipeg',
+                'montreal': 'America/Montreal',
+                'halifax': 'America/Halifax',
+                'st. johns': 'America/St_Johns',
+                'edmonton': 'America/Edmonton',
+                'ottawa': 'America/Toronto',
+                'quebec': 'America/Montreal'
+            };
+
+            const australiaTimeZoneMap = {
+                'sydney': 'Australia/Sydney',
+                'melbourne': 'Australia/Melbourne',
+                'brisbane': 'Australia/Brisbane', // No DST
+                'perth': 'Australia/Perth', // No DST
+                'adelaide': 'Australia/Adelaide',
+                'hobart': 'Australia/Hobart',
+                'darwin': 'Australia/Darwin' // No DST
+            };
+            
+            const brazilTimeZoneMap = {
+                'sao paulo': 'America/Sao_Paulo',
+                'rio de janeiro': 'America/Sao_Paulo',
+                'brasilia': 'America/Sao_Paulo',
+                'manaus': 'America/Manaus',
+                'recife': 'America/Recife',
+                'campo grande': 'America/Campo_Grande'
+            };
+
+            const russiaTimeZoneMap = {
+                'moscow': 'Europe/Moscow',
+                'saint petersburg': 'Europe/Moscow',
+                'yekaterinburg': 'Asia/Yekaterinburg',
+                'novosibirsk': 'Asia/Novosibirsk',
+                'vladivostok': 'Asia/Vladivostok',
+                'kaliningrad': 'Europe/Kaliningrad',
+                'omsk': 'Asia/Omsk'
+            };
+
+            // Get the HTML elements
+            const customerCountrySelect = document.getElementById('customer-country');
+            const mcrCountrySelect = document.getElementById('mcr-country');
+            const customerLocationInput = document.getElementById('customer-location');
+            const mcrLocationInput = document.getElementById('mcr-location');
+            const customerTimeDisplay = document.getElementById('customer-time');
+            const mcrTimeDisplay = document.getElementById('mcr-time');
+
+            // Define the country lists from the timeZoneMap keys
+            const allCountries = Object.keys(timeZoneMap).sort();
+            
+            // Define the specific sorting for the MCR list
+            const mcrSpecialCountries = ['Ireland', 'Portugal', 'US'];
+            const mcrOtherCountries = allCountries.filter(c => !mcrSpecialCountries.includes(c));
+            const mcrCountries = [...mcrSpecialCountries, ...mcrOtherCountries];
+
+            // Function to populate the dropdowns
+            function populateDropdown(selectElement, countries) {
+                // Clear existing options
+                selectElement.innerHTML = ''; 
+                const defaultOption = document.createElement('option');
+                defaultOption.textContent = "Select a Country";
+                defaultOption.value = "";
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                selectElement.appendChild(defaultOption);
+
+                countries.forEach(country => {
+                    const option = document.createElement('option');
+                    option.value = country;
+                    option.textContent = country;
+                    // Store the country's default time zone
+                    option.dataset.timezone = timeZoneMap[country];
+                    selectElement.appendChild(option);
+                });
+            }
+
+            // Populate the dropdowns
+            populateDropdown(customerCountrySelect, allCountries);
+            populateDropdown(mcrCountrySelect, mcrCountries);
+
+            // Function to get the time zone for a selected country and location
+            function getTimeZone(countrySelect, locationInput) {
+                const country = countrySelect.value;
+                const location = locationInput.value.toLowerCase().trim();
+                let timeZone = timeZoneMap[country];
+
+                if (!location) {
+                    return timeZone;
+                }
+
+                // Check for a more specific location within a multi-time zone country
+                if (country === 'US') {
+                    timeZone = usTimeZoneMap[location] || timeZone;
+                } else if (country === 'Canada') {
+                    timeZone = canadaTimeZoneMap[location] || timeZone;
+                } else if (country === 'Australia') {
+                    timeZone = australiaTimeZoneMap[location] || timeZone;
+                } else if (country === 'Brazil') {
+                    timeZone = brazilTimeZoneMap[location] || timeZone;
+                } else if (country === 'Russia') {
+                    timeZone = russiaTimeZoneMap[location] || timeZone;
+                }
+                
+                return timeZone;
+            }
+
+            // Function to update the time display
+            function updateTimeDisplay(countrySelect, locationInput, displayElement) {
+                const timeZone = getTimeZone(countrySelect, locationInput);
+                if (!timeZone) {
+                    displayElement.textContent = '--:--:--';
+                    return;
+                }
+                const options = {
+                    timeZone: timeZone,
+                    hour: 'numeric',
+                    minute: 'numeric',
+                    second: 'numeric',
+                    hour12: true
+                };
+                const formatter = new Intl.DateTimeFormat('en-US', options);
+                displayElement.textContent = formatter.format(new Date());
+            }
+
+            // Initial and interval updates
+            function updateAllTimes() {
+                updateTimeDisplay(customerCountrySelect, customerLocationInput, customerTimeDisplay);
+                updateTimeDisplay(mcrCountrySelect, mcrLocationInput, mcrTimeDisplay);
+            }
+
+            // Add event listeners for instant updates on change
+            customerCountrySelect.addEventListener('change', updateAllTimes);
+            customerLocationInput.addEventListener('input', updateAllTimes); // Use 'input' for real-time updates
+            mcrCountrySelect.addEventListener('change', updateAllTimes);
+            mcrLocationInput.addEventListener('input', updateAllTimes); // Use 'input' for real-time updates
+
+            // Update the time every second
+            setInterval(updateAllTimes, 1000);
+
+            // Initial call to display time on page load
+            updateAllTimes();
+        })();
+    </script>
+</body>
+</html>
